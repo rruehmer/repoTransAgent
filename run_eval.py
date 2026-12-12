@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Run the Java-to-Python migration benchmark."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence
+
+ROOT_DIR = Path(__file__).resolve().parent
+DATASET_DIR = ROOT_DIR / "dataset"
+WORKSPACE_DIR = ROOT_DIR / "workspace"
+RESULTS_DIR = ROOT_DIR / "results"
+
+PROMPTS: Dict[str, str] = {
+    "baseline": (
+        "Migrate the Java repository '{repository_name}' to Python. "
+        "Create Python files that implement the same functionality. "
+        "Do not add external dependencies."
+    ),
+    "iter1": (
+        "Migrate the Java repository '{repository_name}' to Python.\n"
+        "Follow these rules strictly:\n"
+        "1. Read 'test_migration.py' first to inspect all expected module names, "
+        "class names, method signatures, and edge cases.\n"
+        "2. Preserve Java semantics carefully (especially integer division using '//', "
+        "exceptions, and state handling).\n"
+        "3. Keep 'test_migration.py' completely unchanged and do not add external dependencies."
+    ),
+    "iter2": (
+        "Migrate the Java repository '{repository_name}' to Python.\n"
+        "Follow a strict 3-step workflow:\n"
+        "1. Plan: Inspect all '.java' files and 'test_migration.py' to map module names, "
+        "API signatures, and Java-specific semantics (e.g., integer division '//', types, exceptions).\n"
+        "2. Implement: Write clean, idiomatic Python modules without external dependencies. "
+        "Keep 'test_migration.py' completely unchanged.\n"
+        "3. Verify & Fix: Run 'pytest -v' in the workspace. If any test fails, analyze the "
+        "traceback and fix the Python implementation until all tests pass (up to 3 fix attempts)."
+    ),
+}
+
+
+PYTEST_COUNTS = {
+    "passed": re.compile(r"(?<!\w)(\d+) passed(?!\w)"),
+    "failed": re.compile(r"(?<!\w)(\d+) failed(?!\w)"),
+    "errors": re.compile(r"(?<!\w)(\d+) errors?(?!\w)"),
+    "skipped": re.compile(r"(?<!\w)(\d+) skipped(?!\w)"),
+}
+PYTEST_DURATION = re.compile(r"\bin\s+(\d+(?:\.\d+)?)s\b")
+
+
+def parse_pytest_summary(output: str) -> Dict[str, Any]:
+    """Extract pytest's summary counts and reported runtime."""
+    counts = {
+        "passed": 0,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+    }
+    for name, pattern in PYTEST_COUNTS.items():
+        match = pattern.search(output)
+        if match:
+            counts[name] = int(match.group(1))
+
+    duration_match = PYTEST_DURATION.search(output)
+    return {
+        **counts,
+        "failed": counts["failed"] + counts["errors"],
+        "summary_found": any(
+            pattern.search(output) for pattern in PYTEST_COUNTS.values()
+        ),
+        "reported_seconds": (
+            float(duration_match.group(1)) if duration_match else None
+        ),
+    }
+
+
+def decode_process_output(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return str(value)
+
+
+def run_command(
+    command: Sequence[str],
+    cwd: Path,
+    timeout_seconds: Optional[float],
+) -> Dict[str, Any]:
+    """Run one command and retain an explicit error if it cannot complete."""
+    started = time.monotonic()
+    try:
+        completed = subprocess.run(
+            list(command),
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_seconds,
+            check=False,
+        )
+        return {
+            "returncode": completed.returncode,
+            "stdout": completed.stdout,
+            "stderr": completed.stderr,
+            "duration_seconds": round(time.monotonic() - started, 3),
+            "error": None,
+        }
+    except subprocess.TimeoutExpired as exc:
+        return {
+            "returncode": None,
+            "stdout": decode_process_output(exc.stdout),
+            "stderr": decode_process_output(exc.stderr),
+            "duration_seconds": round(time.monotonic() - started, 3),
+            "error": "timeout",
+        }
+    except FileNotFoundError as exc:
+        return {
+            "returncode": None,
+            "stdout": "",
+            "stderr": str(exc),
+            "duration_seconds": round(time.monotonic() - started, 3),
+            "error": "executable_not_found",
+        }
+    except OSError as exc:
+        return {
+            "returncode": None,
+            "stdout": "",
+            "stderr": str(exc),
+            "duration_seconds": round(time.monotonic() - started, 3),
+            "error": "os_error",
+        }
+
+
+def validate_iteration(iteration: str) -> str:
+    if iteration in {".", ".."} or not re.fullmatch(
+        r"[A-Za-z0-9][A-Za-z0-9_.-]*", iteration
+    ):
+        raise ValueError(
+            "Iteration muss aus Buchstaben, Zahlen, Punkten, '_' oder '-' "
+            "bestehen und darf nicht '.' oder '..' sein."
+        )
+    return iteration
+
+
+def discover_repositories(dataset_dir: Path) -> List[Path]:
+    if not dataset_dir.is_dir():
+        raise FileNotFoundError(f"Dataset-Verzeichnis fehlt: {dataset_dir}")
+
+    repositories = []
+    for candidate in sorted(dataset_dir.iterdir(), key=lambda path: path.name):
+        if not candidate.is_dir():
+            continue
+        if (candidate / "test_migration.py").is_file() and any(
+            candidate.glob("*.java")
+        ):
+            repositories.append(candidate)
+
+    if not repositories:
+        raise RuntimeError(
+            f"Keine gültigen Repository-Ordner unter {dataset_dir} gefunden."
+        )
+    return repositories
+
+
+def prepare_workspace(source: Path, target: Path) -> None:
+    """Replace only this repository's target folder with a clean copy."""
+    if target.is_symlink() or target.is_file():
+        target.unlink()
+    elif target.exists():
+        shutil.rmtree(target)
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(
+        source,
+        target,
+        ignore=shutil.ignore_patterns(
+            "__pycache__",
+            "*.pyc",
+            ".pytest_cache",
+            ".mypy_cache",
+        ),
+    )
+
+
+def build_migration_prompt(repository_name: str, iteration: str) -> str:
+    template = PROMPTS.get(iteration, PROMPTS["baseline"])
+    return template.format(repository_name=repository_name)
+
+
+def evaluate_repository(
+    source: Path,
+    iteration: str,
+    copilot_timeout: Optional[float],
+    pytest_timeout: Optional[float],
+) -> Dict[str, Any]:
+    target = WORKSPACE_DIR / iteration / source.name
+    prepare_workspace(source, target)
+
+    copilot_command = [
+        "copilot",
+        "-p",
+        build_migration_prompt(source.name, iteration),
+        "--no-ask-user",
+        "--allow-all-tools",
+    ]
+    copilot = run_command(copilot_command, target, copilot_timeout)
+
+    pytest_command = [
+        sys.executable,
+        "-m",
+        "pytest",
+        "-q",
+        "--disable-warnings",
+    ]
+    pytest = run_command(pytest_command, target, pytest_timeout)
+    summary = parse_pytest_summary(pytest["stdout"])
+
+    combined_stderr = "\n".join(
+        part for part in (copilot["stderr"].strip(), pytest["stderr"].strip()) if part
+    )
+    return {
+        "name": source.name,
+        "workspace_dir": str(target.relative_to(ROOT_DIR)),
+        "copilot": copilot,
+        "pytest": {
+            **pytest,
+            **summary,
+        },
+        "metrics": {
+            "passed": summary["passed"],
+            "failed": summary["failed"],
+            "duration_seconds": round(
+                copilot["duration_seconds"] + pytest["duration_seconds"], 3
+            ),
+            "stderr": combined_stderr,
+        },
+    }
+
+
+def write_results(iteration: str, repositories: List[Dict[str, Any]]) -> Path:
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    result_path = RESULTS_DIR / f"{iteration}.json"
+    result = {
+        "iteration": iteration,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "repository_count": len(repositories),
+        "repositories": repositories,
+    }
+    result_path.write_text(
+        json.dumps(result, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return result_path
+
+
+def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run the Java-to-Python migration benchmark."
+    )
+    parser.add_argument(
+        "--iteration",
+        default="1",
+        help="Iteration name used under workspace/ and results/ (default: 1).",
+    )
+    parser.add_argument(
+        "--copilot-timeout",
+        type=float,
+        default=600.0,
+        help="Copilot timeout in seconds (default: 600).",
+    )
+    parser.add_argument(
+        "--pytest-timeout",
+        type=float,
+        default=300.0,
+        help="pytest timeout in seconds (default: 300).",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    args = parse_args(argv)
+    try:
+        iteration = validate_iteration(args.iteration)
+        repositories = discover_repositories(DATASET_DIR)
+        results = [
+            evaluate_repository(
+                source,
+                iteration,
+                args.copilot_timeout,
+                args.pytest_timeout,
+            )
+            for source in repositories
+        ]
+        result_path = write_results(iteration, results)
+    except (FileNotFoundError, RuntimeError, ValueError) as exc:
+        print(f"Fehler: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Ergebnisse gespeichert: {result_path}")
+    for repository in results:
+        metrics = repository["metrics"]
+        print(
+            f"{repository['name']}: "
+            f"{metrics['passed']} passed, {metrics['failed']} failed"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
