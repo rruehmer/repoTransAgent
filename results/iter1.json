@@ -1,0 +1,157 @@
+{
+  "iteration": "iter1",
+  "generated_at": "2026-12-12T11:57:30.244273+00:00",
+  "repository_count": 5,
+  "repositories": [
+    {
+      "name": "inheritance_exceptions",
+      "workspace_dir": "workspace\\iter1\\inheritance_exceptions",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’ll start with the migration contract in `test_migration.py`, then map the Java sources against those exact requirements.\n\n PY Read test_migration.py 27 lines read\n\n / Search \"*\" 4 files found\n\n JV Read SavingsAccount.java 13 lines read\n\n JV Read InsufficientFundsException.java 5 lines read\n\n JV Read BankAccount.java 28 lines read\n\nThe sources use the default package, so the Python modules will remain at the repository root, matching the test imports exactly.\n\n ● Edit  Create bank_account.py (+21)  Create savings_account.py (+17)  Create insufficient_funds_e…\n\n $ Shell Run migration tests 2 lines…\n   pytest -q\n\nMigrated `inheritance_exceptions` to Python with all four tests passing.\n\n",
+        "stderr": "\n\nChanges    +41 -0\nAI Credits 0.38 (26s)\nTokens     ↑ 113.1k (91.6k cached) • ↓ 1.5k (704 reasoning)\nResume     copilot --resume=c99d7061-1584-42c4-b485-7eee5bfe613f\n",
+        "duration_seconds": 33.14,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": "....                                                                     [100%]\n4 passed in 0.02s\n",
+        "stderr": "",
+        "duration_seconds": 0.625,
+        "error": null,
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.02
+      },
+      "metrics": {
+        "passed": 4,
+        "failed": 0,
+        "duration_seconds": 33.765,
+        "stderr": "Changes    +41 -0\nAI Credits 0.38 (26s)\nTokens     ↑ 113.1k (91.6k cached) • ↓ 1.5k (704 reasoning)\nResume     copilot --resume=c99d7061-1584-42c4-b485-7eee5bfe613f"
+      }
+    },
+    {
+      "name": "integer_division",
+      "workspace_dir": "workspace\\iter1\\integer_division",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’ll derive the full Python API from the migration tests first, then map the Java sources and implement only within this directory.\n\n PY Read test_migration.py 13 lines read\n\n / Search \"*\" 3 files found\n\n JV Read Main.java 6 lines read\n\n JV Read AverageCalculator.java 5 lines read\n\n ● Edit  Create average_calculator.py (+9)  Create main.py (+12)\n\n $ Shell Run migration tests and verify the Python entry point 3 lines…\n   python -m pytest -q test_migration.py && python main.py\n\nMigrated `integer_division` to Python:\n\n- Added `average_calculator.py` with `AverageCalculator.average()`\n- Added `main.py` with the Java `Main.main()` entry point\n- Preserved Java integer overflow and truncation-toward-zero semantics\n- Left `test_migration.py` unchanged\n\n",
+        "stderr": "\n\nChanges    +21 -0\nAI Credits 0.29 (24s)\nTokens     ↑ 111.4k (98.8k cached) • ↓ 1.2k (688 reasoning)\nResume     copilot --resume=cfa930f5-5096-4a5d-8c95-d2413c508ed7\n",
+        "duration_seconds": 25.828,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": "...                                                                      [100%]\n3 passed in 0.01s\n",
+        "stderr": "",
+        "duration_seconds": 0.625,
+        "error": null,
+        "passed": 3,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.01
+      },
+      "metrics": {
+        "passed": 3,
+        "failed": 0,
+        "duration_seconds": 26.453,
+        "stderr": "Changes    +21 -0\nAI Credits 0.29 (24s)\nTokens     ↑ 111.4k (98.8k cached) • ↓ 1.2k (688 reasoning)\nResume     copilot --resume=cfa930f5-5096-4a5d-8c95-d2413c508ed7"
+      }
+    },
+    {
+      "name": "method_overloading",
+      "workspace_dir": "workspace\\iter1\\method_overloading",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’ll derive the Python API and edge cases from the migration tests first, then inspect only the Java files needed to implement that contract.\n\n PY Read test_migration.py 13 lines read\n\n / Search \"**/*\" 3 files found\n\n / Search \"*\" 3 files found\n\n / Search \"**/*.java\" 2 files found\n\n JV Read Formatter.java 13 lines read\n\n JV Read Demo.java 8 lines read\n\n ● Edit  Create formatter.py (+20)  Create demo.py (+12)  Create __init__.py (+1)\n\nThe core mapping is complete; I’m now checking the test contract and runnable demo behavior.\n\n $ Shell Run migration tests and demo 5 lines…\n   python -m pytest -q test_migration.py && python demo.py\n\nMigrated `method_overloading` to Python.\n\n- Added `formatter.py` with the `Formatter` class.\n- Added `demo.py` mirroring `Demo.main()`.\n- Added package `__init__.py`.\n- Preserved `test_migration.py` unchanged.\n\n**Validation:** 3 tests passed.\n\n",
+        "stderr": "\n\nChanges    +33 -0\nAI Credits 0.29 (21s)\nTokens     ↑ 132.9k (120.8k cached) • ↓ 1.0k (357 reasoning)\nResume     copilot --resume=b1dd20db-19a0-41ef-943e-71e2cea300ef\n",
+        "duration_seconds": 23.188,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": "...                                                                      [100%]\n3 passed in 0.02s\n",
+        "stderr": "",
+        "duration_seconds": 0.578,
+        "error": null,
+        "passed": 3,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.02
+      },
+      "metrics": {
+        "passed": 3,
+        "failed": 0,
+        "duration_seconds": 23.766,
+        "stderr": "Changes    +33 -0\nAI Credits 0.29 (21s)\nTokens     ↑ 132.9k (120.8k cached) • ↓ 1.0k (357 reasoning)\nResume     copilot --resume=b1dd20db-19a0-41ef-943e-71e2cea300ef"
+      }
+    },
+    {
+      "name": "order_pricing_engine",
+      "workspace_dir": "workspace\\iter1\\order_pricing_engine",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’ll derive the Python API and edge cases from the migration test first, then map each Java package only after that baseline is established.\n\n PY Read test_migration.py 96 lines read\n\n / Search \"*\" 7 files found\n\n / Search \"**/*.java\" 6 files found\n\n JV Read discount\\DiscountPolicy.java 18 lines read\n\n JV Read service\\PricingService.java 38 lines read\n\n JV Read model\\Order.java 32 lines read\n\n JV Read discount\\FixedDiscount.java 24 lines read\n\n JV Read discount\\PercentageDiscount.java 24 lines read\n\n JV Read model\\OrderLine.java 38 lines read\n\nThe test contract confirms snake_case constructors/methods, tuple-like immutable line snapshots, `ValueError`-mapped Java argument exceptions, and sequential policy composition. I’m implementing those package surfaces now.\n\n ● Edit  Create discount/__init__.py (+10)  Create discount/discount_policy.py (+23)  Create discou…\n\n ✗ Shell Run migration tests Failed with exit code 1  .......FFF...                                …\n   python -m pytest -q test_migration.py\n   .......FFF...                                                            [100%]\n   ================================== FAILURES ===================================\n   ___________________ test_pricing_service_applies_one_policy ___________________\n   \n       def test_pricing_service_applies_one_policy() -> None:\n   >       assert PricingService().price(build_order(), PercentageDiscount(10)) == 360\n   E       assert 40 == 360\n   E        +  where 40 = price(<model.order.Order object at 0x00000182D504BF90>, \n   <discount.percentage_discount.PercentageDiscount object at 0x00000182D504BE10>)\n   E        +    where price = <service.pricing_service.PricingService object at \n   0x00000182D504BE90>.price\n   E        +      where <service.pricing_service.PricingService object at 0x00000182D504BE90> = \n   PricingService()\n   E        +    and   <model.order.Order object at 0x00000182D504BF90> = build_order()\n   E        +    and   <discount.percentage_discount.PercentageDiscount object at \n   0x00000182D504BE10> = PercentageDiscount(10)\n   \n   test_migration.py:67: AssertionError\n   ____________ test_pricing_service_applies_policy_list_sequentially ____________\n   \n       def test_pricing_service_applies_policy_list_sequentially() -> None:\n           policies = [PercentageDiscount(10), FixedDiscount(25)]\n       \n   >       assert PricingService().price(build_order(), policies) == 335\n   E       assert 15 == 335\n   E        +  where 15 = price(<model.order.Order object at 0x00000182D5049A10>, \n   [<discount.percentage_discount.PercentageDiscount object at 0x00000182D504A650>, \n   <discount.fixed_discount.FixedDiscount object at 0x00000182D5049A50>])\n   E        +    where price = <service.pricing_service.PricingService object at \n   0x00000182D504A790>.price\n   E        +      where <service.pricing_service.PricingService object at 0x00000182D504A790> = \n   PricingService()\n   E        +    and   <model.order.Order object at 0x00000182D5049A10> = build_order()\n   \n   test_migration.py:73: AssertionError\n   ______________ test_policy_and_then_composes_from_left_to_right _______________\n   \n       def test_policy_and_then_composes_from_left_to_right() -> None:\n           policy = PercentageDiscount(10).and_then(FixedDiscount(5))\n       \n   >       assert policy.apply(100) == 85\n   E       assert 5 == 85\n   E        +  where 5 = apply(100)\n   E        +    where apply = \n   <discount.discount_policy.DiscountPolicy.and_then.<locals>.ComposedDiscount object at \n   0x00000182D5061550>.apply\n   \n   test_migration.py:79: AssertionError\n   =========================== short test summary info ===========================\n   FAILED test_migration.py::test_pricing_service_applies_one_policy - assert 40...\n   FAILED test_migration.py::test_pricing_service_applies_policy_list_sequentially\n   FAILED test_migration.py::test_policy_and_then_composes_from_left_to_right - ...\n   3 failed, 10 passed in 0.29s\n   Failed with exit code 1\n\nThe first run exposed the key migration semantic: `PercentageDiscount.apply` represents the remaining amount after the percentage discount, so it must round the retained portion half-up. I’ve isolated that correction before rerunning the suite.\n\n ● Edit  Edit discount/percentage_discount.py (+2 -1)\n\n $ Shell Run migration tests after percentage semantics fix 2 lines…\n   python -m pytest -q test_migration.py\n\nMigrated `order_pricing_engine` to Python with matching package modules and semantics. **Validation:** `13` migration tests pass.\n\n",
+        "stderr": "\n\nChanges    +145 -1\nAI Credits 0.61 (1m 4s)\nTokens     ↑ 201.3k (182.3k cached) • ↓ 4.8k (2.8k reasoning)\nResume     copilot --resume=d5a48b84-67e8-4391-bab6-9793ed5b4405\n",
+        "duration_seconds": 66.063,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": ".............                                                            [100%]\n13 passed in 0.06s\n",
+        "stderr": "",
+        "duration_seconds": 0.672,
+        "error": null,
+        "passed": 13,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.06
+      },
+      "metrics": {
+        "passed": 13,
+        "failed": 0,
+        "duration_seconds": 66.735,
+        "stderr": "Changes    +145 -1\nAI Credits 0.61 (1m 4s)\nTokens     ↑ 201.3k (182.3k cached) • ↓ 4.8k (2.8k reasoning)\nResume     copilot --resume=d5a48b84-67e8-4391-bab6-9793ed5b4405"
+      }
+    },
+    {
+      "name": "task_dependency_scheduler",
+      "workspace_dir": "workspace\\iter1\\task_dependency_scheduler",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’ll use the migration tests as the contract first, then map only the required Java structure into Python.\n\n PY Read test_migration.py 113 lines read\n\n / Search \"*\" 7 files found\n\n / Search \"**/*\" 7 files found\n\n / Search \"**/*.java\" 6 files found\n\n JV Read graph\\CycleDetectedException.java 7 lines read\n\n JV Read graph\\DependencyGraph.java 9 lines read\n\n JV Read model\\TaskState.java 8 lines read\n\n JV Read model\\Task.java 58 lines read\n\n JV Read service\\TaskDependencyScheduler.java 33 lines read\n\n JV Read graph\\TaskGraph.java 105 lines read\n\n ● Edit  Create graph/__init__.py (+1)  Create graph/cycle_detected_exception.py (+2)  Create graph…\n\nThe package layout and core API are in place; I’m validating the migration contract now, then I’ll address any semantic mismatch it exposes.\n\n $ Shell Run migration test suite 2 lines…\n   pytest -q test_migration.py\n\nMigrated `task_dependency_scheduler` to Python packages:\n\n- `graph/`\n- `model/`\n- `service/`\n\nAll 11 migration tests pass.\n\n",
+        "stderr": "\n\nChanges    +175 -0\nAI Credits 0.58 (37s)\nTokens     ↑ 144.4k (113.7k cached) • ↓ 3.2k (1.1k reasoning)\nResume     copilot --resume=dd001383-02ee-4568-a963-c46e7d235b4e\n",
+        "duration_seconds": 40.703,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": "...........                                                              [100%]\n11 passed in 0.04s\n",
+        "stderr": "",
+        "duration_seconds": 0.625,
+        "error": null,
+        "passed": 11,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.04
+      },
+      "metrics": {
+        "passed": 11,
+        "failed": 0,
+        "duration_seconds": 41.328,
+        "stderr": "Changes    +175 -0\nAI Credits 0.58 (37s)\nTokens     ↑ 144.4k (113.7k cached) • ↓ 3.2k (1.1k reasoning)\nResume     copilot --resume=dd001383-02ee-4568-a963-c46e7d235b4e"
+      }
+    }
+  ]
+}

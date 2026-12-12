@@ -28,21 +28,35 @@ PROMPTS: Dict[str, str] = {
     "iter1": (
         "Migrate the Java repository '{repository_name}' to Python.\n"
         "Follow these rules strictly:\n"
-        "1. Read 'test_migration.py' first to inspect all expected module names, "
-        "class names, method signatures, and edge cases.\n"
-        "2. Preserve Java semantics carefully (especially integer division using '//', "
-        "exceptions, and state handling).\n"
-        "3. Keep 'test_migration.py' completely unchanged and do not add external dependencies."
+        "1. Before reading any Java source, read 'test_migration.py' and analyze all "
+        "expected Python module names, class names, method signatures, edge cases, "
+        "and test semantics.\n"
+        "2. Work only inside the current directory '.'. Never run git commands and "
+        "never read, write, search, or access any path outside '.'.\n"
+        "3. Map every Java package to a corresponding Python package directory and "
+        "preserve the package-relative module structure.\n"
+        "4. Preserve Java semantics carefully (especially integer division using '//', "
+        "exceptions, state transitions, and state handling).\n"
+        "5. Keep 'test_migration.py' completely unchanged and do not add external dependencies."
     ),
     "iter2": (
         "Migrate the Java repository '{repository_name}' to Python.\n"
-        "Follow a strict 3-step workflow:\n"
-        "1. Plan: Inspect all '.java' files and 'test_migration.py' to map module names, "
-        "API signatures, and Java-specific semantics (e.g., integer division '//', types, exceptions).\n"
-        "2. Implement: Write clean, idiomatic Python modules without external dependencies. "
-        "Keep 'test_migration.py' completely unchanged.\n"
-        "3. Verify & Fix: Run 'pytest -v' in the workspace. If any test fails, analyze the "
-        "traceback and fix the Python implementation until all tests pass (up to 3 fix attempts)."
+        "Follow this strict workflow:\n"
+        "1. Test-first analysis: Read 'test_migration.py' before any Java source and "
+        "extract every expected Python module, class, method signature, and edge case.\n"
+        "2. Isolation: Work only inside the current directory '.'. Never run git "
+        "commands and never read, write, search, or access any path outside '.'.\n"
+        "3. Package mapping: Map every Java package to a corresponding Python package "
+        "directory and preserve the package-relative module structure.\n"
+        "4. Plan and implement: Inspect all '.java' files, map Java-specific semantics "
+        "(e.g., integer division '//', types, exceptions, and state transitions), and "
+        "write clean, idiomatic Python modules without external dependencies. Keep "
+        "'test_migration.py' completely unchanged.\n"
+        "5. Strict verification and self-healing: Run 'pytest -v' in the current "
+        "directory. If any test fails, inspect the full traceback, fix the Python "
+        "implementation, and rerun 'pytest -v'. Repeat this verify/fix loop until all "
+        "tests pass or exactly 3 fix attempts have been made. Never modify "
+        "'test_migration.py' to make a test pass."
     ),
 }
 
@@ -161,7 +175,7 @@ def discover_repositories(dataset_dir: Path) -> List[Path]:
         if not candidate.is_dir():
             continue
         if (candidate / "test_migration.py").is_file() and any(
-            candidate.glob("*.java")
+            candidate.rglob("*.java")
         ):
             repositories.append(candidate)
 
