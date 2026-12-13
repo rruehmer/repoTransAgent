@@ -1,23 +1,23 @@
 {
   "iteration": "baseline",
-  "generated_at": "2026-12-12T10:28:53.610499+00:00",
-  "repository_count": 3,
+  "generated_at": "2026-12-12T12:18:23.332785+00:00",
+  "repository_count": 5,
   "repositories": [
     {
       "name": "inheritance_exceptions",
       "workspace_dir": "workspace\\baseline\\inheritance_exceptions",
       "copilot": {
         "returncode": 0,
-        "stdout": "I’ll map the Java sources and tests first, then reproduce the behavior in a dependency-free Python layout.\n\n / Search \"*\" 4 files found\n\n / Search \"**/*\" 4 files found\n\n JV Read SavingsAccount.java 13 lines read\n\n PY Read test_migration.py 27 lines read\n\n JV Read BankAccount.java 28 lines read\n\n JV Read InsufficientFundsException.java 5 lines read\n\n ● Edit  Create insufficient_funds_exception.py (+2)  Create bank_account.py (+25)  Create savings_…\n\n ● Edit  Edit bank_account.py (+5 -2)  Edit savings_account.py (+6 -1)\n\nThe core modules are in place; I’m running the migration tests and checking the exact inheritance and exception behavior.\n\n $ Shell Run migration pytest suite 2 lines…\n   python -m pytest -q\n\n $ Shell Review migration changes No Content\n   git --no-pager diff --stat; git --no-pager diff -- inheritance_exceptions\n\nCreated:\n- `bank_account.py`\n- `savings_account.py`\n- `insufficient_funds_exception.py`\n\nMigration tests pass: **4 passed**.\n\n",
-        "stderr": "\n\nChanges    +55 -3\nAI Credits 0.38 (33s)\nTokens     ↑ 160.9k (146.9k cached) • ↓ 2.0k (815 reasoning)\nResume     copilot --resume=81e62529-d97b-41fe-a0cf-47c774a19311\n",
-        "duration_seconds": 42.938,
+        "stdout": "I’m mapping the Java structure and behavior first, then I’ll mirror it with a dependency-free Python layout.\n\n ✗ Search  Permission denied because no interactive user response was available. Retry in an interac\n   Approval check\n     └ ✗ Denied, no one to approve read path (D:\\Repos\\Exxeta\\repoTransAgent)\n   Permission denied because no interactive user response was available. Retry in an interactive \n   session so the user can approve it, or try an alternative that does not require this permission.\n\n / Search \"**/*\" 4 files found\n\n PY Read test_migration.py 27 lines read\n\n JV Read SavingsAccount.java 13 lines read\n\n JV Read InsufficientFundsException.java 5 lines read\n\n JV Read BankAccount.java 28 lines read\n\n ● Edit  Create bank_account.py (+21)  Create insufficient_funds_exception.py (+2)  Create savings_…\n\n $ Shell Run migration tests 2 lines…\n   python -m pytest -q\n\n $ Shell Review migration changes No Content\n   git --no-pager diff --stat && git --no-pager diff -- inheritance_exceptions\n\nCreated Python implementations for `BankAccount`, `SavingsAccount`, and `InsufficientFundsException`.\n\nVerified all migration tests pass: **4 passed**.\n\n",
+        "stderr": "\n\nChanges    +32 -0\nAI Credits 0.3 (27s)\nTokens     ↑ 134.6k (121.9k cached) • ↓ 1.1k (301 reasoning)\nResume     copilot --resume=7b917902-4db1-4237-a1f9-a7ffd52666f0\n",
+        "duration_seconds": 33.187,
         "error": null
       },
       "pytest": {
         "returncode": 0,
         "stdout": "....                                                                     [100%]\n4 passed in 0.02s\n",
         "stderr": "",
-        "duration_seconds": 0.594,
+        "duration_seconds": 0.625,
         "error": null,
         "passed": 4,
         "failed": 0,
@@ -29,8 +29,8 @@
       "metrics": {
         "passed": 4,
         "failed": 0,
-        "duration_seconds": 43.532,
-        "stderr": "Changes    +55 -3\nAI Credits 0.38 (33s)\nTokens     ↑ 160.9k (146.9k cached) • ↓ 2.0k (815 reasoning)\nResume     copilot --resume=81e62529-d97b-41fe-a0cf-47c774a19311"
+        "duration_seconds": 33.812,
+        "stderr": "Changes    +32 -0\nAI Credits 0.3 (27s)\nTokens     ↑ 134.6k (121.9k cached) • ↓ 1.1k (301 reasoning)\nResume     copilot --resume=7b917902-4db1-4237-a1f9-a7ffd52666f0"
       }
     },
     {
@@ -38,16 +38,16 @@
       "workspace_dir": "workspace\\baseline\\integer_division",
       "copilot": {
         "returncode": 0,
-        "stdout": "I’m mapping the Java sources and project structure first, then I’ll mirror the behavior in Python and run the repository’s existing tests or equivalent smoke checks.\n\n ✗ Search  Permission denied because no interactive user response was available. Retry in an interac\n   Approval check\n     └ ✗ Denied, no one to approve read path (D:\\Repos\\Exxeta\\repoTransAgent)\n   Permission denied because no interactive user response was available. Retry in an interactive \n   session so the user can approve it, or try an alternative that does not require this permission.\n\n / Search \"**/*\" 3 files found\n\n PY Read test_migration.py 13 lines read\n\n JV Read Main.java 6 lines read\n\n JV Read AverageCalculator.java 5 lines read\n\n / Search \"**/*.py\" 1 file found\n\n $ Shell Check migration directory git status No Content\n   git --no-pager status --short -- workspace/baseline/integer_division\n\n ● Edit  Create average_calculator.py (+15)  Create main.py (+10)\n\nThe core implementation is in place; I’m verifying both the migration tests and the executable entry point now.\n\n $ Shell Run migrated Python entry point 1 line…\n   python main.py\n\n $ Shell Run Python migration tests 2 lines…\n   python -m pytest -q test_migration.py\n\n $ Shell Review migration changes No Content\n   git --no-pager diff --stat -- workspace/baseline/integer_division && git --no-pager diff --\n   workspace/baseline/integer_division/average_calculator.py\n   workspace/baseline/integer_division/main.py\n\nCreated:\n- `average_calculator.py` with Java-compatible integer division behavior\n- `main.py` reproducing the Java entry point\n\nVerified with `test_migration.py`: **3 tests passed**.\n\n",
-        "stderr": "\n\nChanges    +25 -0\nAI Credits 0.35 (36s)\nTokens     ↑ 156.8k (143.9k cached) • ↓ 1.4k (541 reasoning)\nResume     copilot --resume=4f0cf191-e987-4775-b085-b196c8818759\n",
-        "duration_seconds": 37.437,
+        "stdout": "I’m mapping the Java sources and tests first, then I’ll mirror the behavior in a dependency-free Python module.\n\n / Search \"**/*\" 3 files found\n\n / Search \"**/{pom.xml,build.gradle,build.gradle.kts,README*,Makefile}\" No matches found\n\n / Search \"class |public |static |package \" in *.java 4 lines found\n\n PY Read test_migration.py 13 lines read\n\n JV Read Main.java 6 lines read\n\n JV Read AverageCalculator.java 5 lines read\n\n ● Edit  Create average_calculator.py (+10)  Create main.py (+10)\n\n $ Shell Run the Python migration tests 2 lines…\n   python -m pytest -q\n\n $ Shell Run the Python entry point 1 line…\n   python main.py\n\n $ Shell Review migration changes No Content\n   git --no-pager diff --stat && git --no-pager diff -- average_calculator.py main.py\n\nCreated:\n- `average_calculator.py`\n- `main.py`\n\nMigration preserves Java’s integer truncation and 32-bit overflow behavior.\n\n",
+        "stderr": "\n\nChanges    +20 -0\nAI Credits 0.35 (27s)\nTokens     ↑ 133.7k (114.7k cached) • ↓ 992 (273 reasoning)\nResume     copilot --resume=d720c279-2650-4d26-8ee3-8f955606e37f\n",
+        "duration_seconds": 28.875,
         "error": null
       },
       "pytest": {
         "returncode": 0,
         "stdout": "...                                                                      [100%]\n3 passed in 0.01s\n",
         "stderr": "",
-        "duration_seconds": 0.61,
+        "duration_seconds": 0.609,
         "error": null,
         "passed": 3,
         "failed": 0,
@@ -59,8 +59,8 @@
       "metrics": {
         "passed": 3,
         "failed": 0,
-        "duration_seconds": 38.047,
-        "stderr": "Changes    +25 -0\nAI Credits 0.35 (36s)\nTokens     ↑ 156.8k (143.9k cached) • ↓ 1.4k (541 reasoning)\nResume     copilot --resume=4f0cf191-e987-4775-b085-b196c8818759"
+        "duration_seconds": 29.484,
+        "stderr": "Changes    +20 -0\nAI Credits 0.35 (27s)\nTokens     ↑ 133.7k (114.7k cached) • ↓ 992 (273 reasoning)\nResume     copilot --resume=d720c279-2650-4d26-8ee3-8f955606e37f"
       }
     },
     {
@@ -68,16 +68,16 @@
       "workspace_dir": "workspace\\baseline\\method_overloading",
       "copilot": {
         "returncode": 0,
-        "stdout": "I’m mapping the Java sources and existing project conventions, then I’ll replace or add the Python equivalents without adding dependencies.\n\n / Search \"**/*\" 3 files found\n\n / Search \"{README*,pom.xml,build.gradle*,Makefile,*.md}\" No matches found\n\n / Search \"package |class |public |private |static \" in *.java 6 lines found\n\n PY Read test_migration.py 13 lines read\n\n JV Read Formatter.java 13 lines read\n\n JV Read Demo.java 8 lines read\n\n ● Edit  Create formatter.py (+14)  Create demo.py (+12)\n\n $ Shell Run migration tests and demo, then show changed files 5 lines…\n   python -m pytest -q test_migration.py && python demo.py && git --no-pager status --short\n\nCreated `formatter.py` and `demo.py` implementing the Java repository’s functionality. Verified with 3 passing migration tests and the demo output.\n\n",
-        "stderr": "\n\nChanges    +26 -0\nAI Credits 0.26 (18s)\nTokens     ↑ 110.3k (97.8k cached) • ↓ 826 (208 reasoning)\nResume     copilot --resume=0391e93c-14e8-4d5d-bc05-6892aefa0ac8\n",
-        "duration_seconds": 19.875,
+        "stdout": "I’m mapping the Java sources and existing tests first, then I’ll mirror the repository structure in Python.\n\n / Search \"**/*.java\" 2 files found\n\n / Search \"**/{README*,pom.xml,build.gradle,build.gradle.kts}\" No matches found\n\n / Search \"**/*\" 3 files found\n\n PY Read test_migration.py 13 lines read\n\n JV Read Formatter.java 13 lines read\n\n JV Read Demo.java 8 lines read\n\n ● Edit  Create formatter.py (+14)  Create demo.py (+14)\n\n ● Edit  Edit demo.py (+1 -1)\n\n $ Shell Run migration tests and demo 5 lines…\n   python -m pytest -q test_migration.py && python demo.py\n\nMigrated the repository to Python:\n\n- Added `formatter.py` with `Formatter.format()` overload behavior.\n- Added `demo.py` mirroring `Demo.main()`.\n- Added no external dependencies.\n\nVerified: all 3 migration tests pass.\n\n",
+        "stderr": "\n\nChanges    +29 -1\nAI Credits 0.31 (24s)\nTokens     ↑ 133.5k (120.8k cached) • ↓ 1.2k (556 reasoning)\nResume     copilot --resume=483d22d7-d13b-49ec-b1dd-980f1c113c2c\n",
+        "duration_seconds": 25.359,
         "error": null
       },
       "pytest": {
         "returncode": 0,
         "stdout": "...                                                                      [100%]\n3 passed in 0.01s\n",
         "stderr": "",
-        "duration_seconds": 0.594,
+        "duration_seconds": 0.641,
         "error": null,
         "passed": 3,
         "failed": 0,
@@ -89,8 +89,68 @@
       "metrics": {
         "passed": 3,
         "failed": 0,
-        "duration_seconds": 20.469,
-        "stderr": "Changes    +26 -0\nAI Credits 0.26 (18s)\nTokens     ↑ 110.3k (97.8k cached) • ↓ 826 (208 reasoning)\nResume     copilot --resume=0391e93c-14e8-4d5d-bc05-6892aefa0ac8"
+        "duration_seconds": 26.0,
+        "stderr": "Changes    +29 -1\nAI Credits 0.31 (24s)\nTokens     ↑ 133.5k (120.8k cached) • ↓ 1.2k (556 reasoning)\nResume     copilot --resume=483d22d7-d13b-49ec-b1dd-980f1c113c2c"
+      }
+    },
+    {
+      "name": "order_pricing_engine",
+      "workspace_dir": "workspace\\baseline\\order_pricing_engine",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’m mapping the Java source and build layout first, then I’ll reproduce it as dependency-free Python with matching entry points and behavior.\n\n / Search \"**/*\" 7 files found\n\n / Search \"**/{pom.xml,build.gradle,build.gradle.kts,README*,*.java,*Test.java}\" 6 files found\n\n PY Read test_migration.py 96 lines read\n\n JV Read model\\OrderLine.java 38 lines read\n\n JV Read discount\\DiscountPolicy.java 18 lines read\n\n JV Read discount\\PercentageDiscount.java 24 lines read\n\n JV Read model\\Order.java 32 lines read\n\n JV Read discount\\FixedDiscount.java 24 lines read\n\n JV Read service\\PricingService.java 38 lines read\n\n ● Edit  Create model\\__init__.py (+4)  Create model\\order_line.py (+40)  Create model\\order.py (+2…\n\nThe Python implementation is in place; I’m running the migration test module now to catch API or rounding mismatches.\n\n ✗ Shell Run the Python migration tests Failed with exit code 1  .......FFF...                     …\n   python -m pytest -q test_migration.py\n   .......FFF...                                                            [100%]\n   ================================== FAILURES ===================================\n   ___________________ test_pricing_service_applies_one_policy ___________________\n   \n       def test_pricing_service_applies_one_policy() -> None:\n   >       assert PricingService().price(build_order(), PercentageDiscount(10)) == 360\n   E       assert 40 == 360\n   E        +  where 40 = price(<model.order.Order object at 0x0000018C5921A2D0>, \n   <discount.percentage_discount.PercentageDiscount object at 0x0000018C5921A250>)\n   E        +    where price = <service.pricing_service.PricingService object at \n   0x0000018C59219E90>.price\n   E        +      where <service.pricing_service.PricingService object at 0x0000018C59219E90> = \n   PricingService()\n   E        +    and   <model.order.Order object at 0x0000018C5921A2D0> = build_order()\n   E        +    and   <discount.percentage_discount.PercentageDiscount object at \n   0x0000018C5921A250> = PercentageDiscount(10)\n   \n   test_migration.py:67: AssertionError\n   ____________ test_pricing_service_applies_policy_list_sequentially ____________\n   \n       def test_pricing_service_applies_policy_list_sequentially() -> None:\n           policies = [PercentageDiscount(10), FixedDiscount(25)]\n       \n   >       assert PricingService().price(build_order(), policies) == 335\n   E       assert 15 == 335\n   E        +  where 15 = price(<model.order.Order object at 0x0000018C591EF050>, \n   [<discount.percentage_discount.PercentageDiscount object at 0x0000018C591EE5D0>, \n   <discount.fixed_discount.FixedDiscount object at 0x0000018C591EE650>])\n   E        +    where price = <service.pricing_service.PricingService object at \n   0x0000018C591EEA50>.price\n   E        +      where <service.pricing_service.PricingService object at 0x0000018C591EEA50> = \n   PricingService()\n   E        +    and   <model.order.Order object at 0x0000018C591EF050> = build_order()\n   \n   test_migration.py:73: AssertionError\n   ______________ test_policy_and_then_composes_from_left_to_right _______________\n   \n       def test_policy_and_then_composes_from_left_to_right() -> None:\n           policy = PercentageDiscount(10).and_then(FixedDiscount(5))\n       \n   >       assert policy.apply(100) == 85\n   E       assert 5 == 85\n   E        +  where 5 = apply(100)\n   E        +    where apply = \n   <discount.discount_policy.DiscountPolicy.and_then.<locals>.ComposedDiscount object at \n   0x0000018C5920AE50>.apply\n   \n   test_migration.py:79: AssertionError\n   =========================== short test summary info ===========================\n   FAILED test_migration.py::test_pricing_service_applies_one_policy - assert 40...\n   FAILED test_migration.py::test_pricing_service_applies_policy_list_sequentially\n   FAILED test_migration.py::test_policy_and_then_composes_from_left_to_right - ...\n   3 failed, 10 passed in 0.28s\n   Failed with exit code 1\n\n ● Edit  Edit discount\\discount_policy.py (+10 -1)  Edit service\\pricing_service.py (+6 -1)\n\n $ Shell Re-run migration tests after discount chaining fix 2 lines…\n   python -m pytest -q test_migration.py\n\n / Search \"**/*.py\" 10 files found\n\n $ Shell Summarize changed files No Content\n   git --no-pager diff --stat && git --no-pager diff --stat -- . ':!test_migration.py'\n\n $ Shell Check repository changes No Content\n   git --no-pager status --short\n\nMigrated `order_pricing_engine` to Python in the existing `model`, `discount`, and `service` directories.\n\nAdded immutable order lines, discount policies, pricing composition, and Python package exports. **Validation:** 13 migration tests pass.\n\n",
+        "stderr": "\n\nChanges    +193 -2\nAI Credits 0.86 (1m 3s)\nTokens     ↑ 238.8k (196.1k cached) • ↓ 4.8k (2.1k reasoning)\nResume     copilot --resume=722ce1b7-212c-4939-9c56-d33701813f89\n",
+        "duration_seconds": 64.875,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": ".............                                                            [100%]\n13 passed in 0.04s\n",
+        "stderr": "",
+        "duration_seconds": 0.609,
+        "error": null,
+        "passed": 13,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.04
+      },
+      "metrics": {
+        "passed": 13,
+        "failed": 0,
+        "duration_seconds": 65.484,
+        "stderr": "Changes    +193 -2\nAI Credits 0.86 (1m 3s)\nTokens     ↑ 238.8k (196.1k cached) • ↓ 4.8k (2.1k reasoning)\nResume     copilot --resume=722ce1b7-212c-4939-9c56-d33701813f89"
+      }
+    },
+    {
+      "name": "task_dependency_scheduler",
+      "workspace_dir": "workspace\\baseline\\task_dependency_scheduler",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’m mapping the Java API and repository layout first, then I’ll replace it with an equivalent dependency-free Python package and verify behavior.\n\n ✗ Search  Permission denied because no interactive user response was available. Retry in an interac\n   Approval check\n     └ ✗ Denied, no one to approve read path (D:\\Repos\\Exxeta\\repoTransAgent)\n   Permission denied because no interactive user response was available. Retry in an interactive \n   session so the user can approve it, or try an alternative that does not require this permission.\n\n / Search \"**/*\" 7 files found\n\n / Search \"package |public (class|interface|enum)|class \" in *.java 12 lines found\n\n JV Read model\\TaskState.java 8 lines read\n\n JV Read model\\Task.java 58 lines read\n\n PY Read test_migration.py 113 lines read\n\n JV Read graph\\CycleDetectedException.java 7 lines read\n\n JV Read graph\\DependencyGraph.java 9 lines read\n\n JV Read service\\TaskDependencyScheduler.java 33 lines read\n\n JV Read graph\\TaskGraph.java 105 lines read\n\n ● Edit  Create model/__init__.py (+4)  Create model/task_state.py (+8)  Create model/task.py (+62)…\n\nThe Python modules are in place; I’m running the migration tests now and checking for any API or import mismatch.\n\n $ Shell Run migration test suite 2 lines…\n   python -m pytest -q test_migration.py\n\n ● Edit  Edit graph/task_graph.py (+15 -13)\n\n $ Shell Compile Python modules and run tests 2 lines…\n   python -m compileall -q model graph service && python -m pytest -q test_migration.py\n\nMigrated `task_dependency_scheduler` to Python with equivalent modules under `model/`, `graph/`, and `service/`. Removed the Java source files.\n\n",
+        "stderr": "\n\nChanges    +227 -233\nAI Credits 0.58 (57s)\nTokens     ↑ 182.5k (163.3k cached) • ↓ 4.4k (1.8k reasoning)\nResume     copilot --resume=352abf89-db97-4d38-ad38-90a5f5acbf47\n",
+        "duration_seconds": 59.734,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": "...........                                                              [100%]\n11 passed in 0.04s\n",
+        "stderr": "",
+        "duration_seconds": 0.625,
+        "error": null,
+        "passed": 11,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.04
+      },
+      "metrics": {
+        "passed": 11,
+        "failed": 0,
+        "duration_seconds": 60.359,
+        "stderr": "Changes    +227 -233\nAI Credits 0.58 (57s)\nTokens     ↑ 182.5k (163.3k cached) • ↓ 4.4k (1.8k reasoning)\nResume     copilot --resume=352abf89-db97-4d38-ad38-90a5f5acbf47"
       }
     }
   ]
