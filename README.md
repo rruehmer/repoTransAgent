@@ -204,37 +204,118 @@ Erfolgsrate = bestandene Tests / alle Tests
 
 ### Tabelle mit Ergebnissen über alle Iterationen
 
-Der vorhandene historische Baseline-Lauf wurde noch mit dem alten,
-drei-Projekt-Dataset ausgeführt. Seine Werte sind deshalb nicht direkt mit
-Läufen des erweiterten fünf-Projekt-Datasets vergleichbar.
+Die Tabelle verwendet die finalen `pytest`-Metriken aus `results/*.json`.
+Vorübergehende Fehler, die Copilot innerhalb eines Laufs selbst korrigiert hat,
+sind im Fehlerprotokoll unten separat dokumentiert.
 
 | Iteration | Dataset-Stand | Repositories | Passed | Failed | Erfolgsrate | Copilot-Laufzeit | pytest-Laufzeit |
 |---|---|---:|---:|---:|---:|---:|---:|
-| baseline | Historisch: 3 Mini-Repos | 3 | 10 | 0 | 100 % | 100.25 s | 1.80 s |
+| baseline | Aktuell: 5 Mini-Repos | 5 | 34 | 0 | 100 % | 212.03 s | 3.109 s |
+| iter1 | Aktuell: 5 Mini-Repos | 5 | 34 | 0 | 100 % | 188.922 s | 3.125 s |
+| iter2 | Noch kein Lauf | — | — | — | — | — | — |
 
 Für eine spätere Auswertung können die JSON-Dateien mit einem kleinen
 Aggregationsskript über alle Iterationen gelesen werden. Die Tabelle sollte
 für jede Iteration sowohl die Summe aller Tests als auch die durchschnittliche
 oder maximale Laufzeit angeben.
 
-### Konkrete Beispiele aus der Fehleranalyse
+### Fehlerprotokoll pro Iteration
 
-Diese Beispiele sind typische Fehlerbilder, die nach einem Lauf anhand der
-jeweiligen `stderr`- und pytest-Ausgabe geprüft werden sollten:
+Die folgende Liste enthält alle in den vorhandenen Result-Dateien belegten
+Fehlerbilder. Ein `pytest`-Fehler ist dabei nur dann final, wenn die
+abschließende `pytest`-Ausführung in `results/<iteration>.json` diesen Fehler
+weiterhin zeigt. Die abschließenden Läufe von `baseline` und `iter1` hatten
+jeweils `0 failed` und `0 errors`.
 
-- **Integer-Division**: Eine Python-Implementierung mit `/` liefert bei
-  `average(-5, 0)` einen Float statt `-2`. Der Test erkennt die Abweichung
-  von der Java-Semantik.
-- **Methoden-Überladung**: Eine einzige Methode ohne Typ-/Argument-Dispatch
-  kann `format("hi")` oder `format(2, 3)` mit `TypeError` abbrechen.
-- **Vererbung/Exceptions**: Eine Migration, die `InsufficientFundsException`
-  nicht als eigene Exception-Klasse bereitstellt, scheitert am
-  `pytest.raises`-Check oder löst eine falsche Exception aus.
-- **Order Pricing Engine**: Eine falsch gerundete Prozentrechnung oder eine
-  verkettete Rabattkette kann die Gesamtsumme um einen Cent verändern.
-- **Task Dependency Scheduler**: Eine fehlende Zykluserkennung oder eine
-  falsche Reihenfolge bei gleicher Priorität verletzt die topologische
-  Sortierung.
+#### baseline
+
+- **Isolation-/Permission-Warnung — `inheritance_exceptions`**
+  - **Symptom:** Copilot versuchte einen Suchzugriff auf den übergeordneten
+    Repository-Pfad `D:\Repos\Exxeta\repoTransAgent` und erhielt
+    `Permission denied`.
+  - **Ursache:** Der Baseline-Prompt schränkte den Arbeitsbereich nicht
+    explizit auf `.` ein. Der Agent suchte deshalb zunächst außerhalb des
+    kopierten Workspace-Verzeichnisses.
+  - **Fix:** Der Agent wiederholte die Suche innerhalb des Workspace und
+    führte die Migration anschließend erfolgreich aus. Dies war kein
+    Python-Code-Fix. Der spätere `iter1`-Prompt verbietet Zugriffe außerhalb
+    `.` und `git`-Befehle ausdrücklich.
+  - **Finalzustand:** `4 passed`, `0 failed`.
+
+- **Isolation-/Permission-Warnung — `task_dependency_scheduler`**
+  - **Symptom:** Derselbe `Permission denied`-Suchzugriff auf den
+    übergeordneten Repository-Pfad.
+  - **Ursache:** Fehlende strikte Verzeichnis-Isolation im Baseline-Prompt.
+  - **Fix:** Der Agent wechselte auf lokale Workspace-Suchen und migrierte
+    die Packages anschließend erfolgreich. Dies war ebenfalls kein
+    Python-Code-Fix.
+  - **Finalzustand:** `11 passed`, `0 failed`.
+
+- **Vorübergehender pytest-Fehler — `order_pricing_engine`**
+  - **Symptom:** Der erste pytest-Durchlauf hatte `3 failed, 10 passed`.
+    Die drei Assertions erwarteten `360`, `335` und `85`, erhielten aber
+    `40`, `15` und `5`.
+  - **Ursache:** Die erste Implementierung gab bei Prozent-Rabatten den
+    Rabattbetrag statt des verbleibenden Betrags zurück. Dadurch war auch
+    die sequentielle Policy-Anwendung und `and_then`-Kettenkomposition
+    falsch.
+  - **Fix:** Copilot korrigierte `discount/discount_policy.py` und
+    `service/pricing_service.py`, führte pytest erneut aus und prüfte die
+    zusammengesetzte Rabattlogik.
+  - **Finalzustand:** `13 passed`, `0 failed`.
+
+- **Keine weiteren Fehler:** Die übrigen Baseline-Repositories hatten direkt
+  einen erfolgreichen finalen pytest-Lauf:
+  `integer_division` mit 3 Tests und `method_overloading` mit 3 Tests.
+
+#### iter1
+
+- **Vorübergehender pytest-Fehler — `order_pricing_engine`**
+  - **Symptom:** Der erste pytest-Durchlauf hatte erneut `3 failed, 10 passed`
+    mit denselben Resultaten `40`, `15` und `5` statt `360`, `335` und `85`.
+  - **Ursache:** `PercentageDiscount.apply()` lieferte den Rabattbetrag statt
+    des nach dem Prozent-Rabatt verbleibenden Betrags. Die falsche
+    Prozentsemantik wurde anschließend durch Policy-Liste und
+    `and_then`-Kette weitergegeben.
+  - **Fix:** Copilot änderte `discount/percentage_discount.py`, sodass der
+    verbleibende Betrag halbauf gerundet wird, und führte pytest erneut aus.
+  - **Finalzustand:** `13 passed`, `0 failed`.
+
+- **Keine weiteren Fehler:** `inheritance_exceptions` hatte 4,
+  `integer_division` 3, `method_overloading` 3 und
+  `task_dependency_scheduler` 11 finale bestandene Tests. Es gab keine
+  `Permission denied`-Warnung in `iter1`.
+
+#### iter2
+
+- Noch kein `run_eval.py --iteration iter2`-Lauf vorhanden. Deshalb gibt es
+  für `iter2` noch kein belegtes Fehlerprotokoll oder Ergebnis.
+
+### Nach jedem run_eval-Durchlauf: README-Prüfung
+
+Nach jedem erfolgreichen oder fehlgeschlagenen `run_eval.py`-Durchlauf muss
+dieser Ablauf ausgeführt werden:
+
+1. `results/<iteration>.json` vollständig öffnen.
+2. Für jedes Repository die finalen `pytest`-Metriken `passed`, `failed`,
+   `errors` und `summary_found` prüfen.
+3. Im `copilot.stdout` nach `Permission denied`, `Failed`, `FAILED`,
+   `Traceback`, `Error` und `Exception` suchen. Damit werden vorübergehende,
+   anschließend korrigierte Fehler von finalen Fehlern unterschieden.
+4. Für jeden gefundenen Fehler Ursache und Korrektur aus dem Copilot-Verlauf
+   ableiten. Nur belegbare Aussagen aufnehmen; keine vermuteten Fehler
+   ergänzen.
+5. Den Fehler mit Iteration, Repository, Symptom, Ursache, Fix und
+   Finalzustand in dieses Fehlerprotokoll eintragen.
+6. Die Ergebnistabelle mit den finalen Summen aus derselben JSON-Datei
+   aktualisieren. Bei einem Lauf ohne Ergebnis die Iteration als
+   „Noch kein Lauf“ kennzeichnen.
+7. Prüfen, dass `test_migration.py` im Workspace nicht verändert wurde.
+
+Diese Prüfung ist pro Iteration erforderlich, auch wenn die finale
+`pytest`-Ausgabe `0 failed` zeigt. Ein final erfolgreicher Lauf kann trotzdem
+vorübergehende pytest-Fehler oder Tool-/Isolation-Warnungen enthalten, die für
+die Fehleranalyse relevant sind.
 
 Die Fehleranalyse sollte nicht nur den Teststatus, sondern auch den
 Copilot-Stderr und die vom Agent erzeugte Python-Dateistruktur betrachten.
