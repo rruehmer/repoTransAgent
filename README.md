@@ -228,10 +228,6 @@ sind im Fehlerprotokoll unten separat dokumentiert.
 | iter1 | Aktuell: 5 Mini-Repos | 5 | 34 | 0 | 100 % | 188.922 s | 3.125 s |
 | iter2 | Aktuell: 5 Mini-Repos | 5 | 34 | 0 | 100 % | 199.140 s | 3.297 s |
 
-Für eine spätere Auswertung können die JSON-Dateien mit einem kleinen
-Aggregationsskript über alle Iterationen gelesen werden. Die Tabelle sollte
-für jede Iteration sowohl die Summe aller Tests als auch die durchschnittliche
-oder maximale Laufzeit angeben.
 
 ### Fehlerprotokoll pro Iteration
 
@@ -337,7 +333,7 @@ hatten jeweils `0 failed` und `0 errors`.
   Alle fünf `test_integrity_ok`-Werte sind `true`; es gab keine
   Test-Manipulation oder Integritätsverletzung.
 
-### Nach jedem run_eval-Durchlauf: README-Prüfung
+### Qualitätssicherung der Evaluation
 
 Nach jedem erfolgreichen oder fehlgeschlagenen `run_eval.py`-Durchlauf muss
 dieser Ablauf ausgeführt werden:
