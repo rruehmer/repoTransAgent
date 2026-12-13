@@ -226,7 +226,7 @@ sind im Fehlerprotokoll unten separat dokumentiert.
 |---|---|---:|---:|---:|---:|---:|---:|
 | baseline | Aktuell: 5 Mini-Repos | 5 | 34 | 0 | 100 % | 212.03 s | 3.109 s |
 | iter1 | Aktuell: 5 Mini-Repos | 5 | 34 | 0 | 100 % | 188.922 s | 3.125 s |
-| iter2 | Noch kein Lauf | — | — | — | — | — | — |
+| iter2 | Aktuell: 5 Mini-Repos | 5 | 34 | 0 | 100 % | 199.140 s | 3.297 s |
 
 Für eine spätere Auswertung können die JSON-Dateien mit einem kleinen
 Aggregationsskript über alle Iterationen gelesen werden. Die Tabelle sollte
@@ -238,8 +238,8 @@ oder maximale Laufzeit angeben.
 Die folgende Liste enthält alle in den vorhandenen Result-Dateien belegten
 Fehlerbilder. Ein `pytest`-Fehler ist dabei nur dann final, wenn die
 abschließende `pytest`-Ausführung in `results/<iteration>.json` diesen Fehler
-weiterhin zeigt. Die abschließenden Läufe von `baseline` und `iter1` hatten
-jeweils `0 failed` und `0 errors`.
+weiterhin zeigt. Die abschließenden Läufe von `baseline`, `iter1` und `iter2`
+hatten jeweils `0 failed` und `0 errors`.
 
 #### baseline
 
@@ -302,8 +302,40 @@ jeweils `0 failed` und `0 errors`.
 
 #### iter2
 
-- Noch kein `run_eval.py --iteration iter2`-Lauf vorhanden. Deshalb gibt es
-  für `iter2` noch kein belegtes Fehlerprotokoll oder Ergebnis.
+- **Vorübergehender pytest-Fehler — `order_pricing_engine`**
+  - **Symptom:** Der erste `pytest -v`-Durchlauf hatte `3 failed, 10 passed`.
+    Die drei Assertions erwarteten `360`, `335` und `85`, erhielten aber
+    `40`, `15` und `5`.
+  - **Ursache:** Obwohl der Agent vor der Implementierung eine
+    Plan-First-Zuordnung mit „policy amounts treated as remaining cents“
+    erstellt hatte, setzte die erste Implementierung diese Semantik nicht
+    korrekt um. `PercentageDiscount.apply()` lieferte weiterhin den
+    Rabattbetrag statt des verbleibenden Betrags. Die falsche Semantik
+    verbreitete sich anschließend über die Policy-Liste und die
+    `and_then`-Kettenkomposition.
+  - **Fix:** Copilot änderte die Discount-/Policy-Implementierung, darunter
+    `discount/discount_policy.py` und `discount/percentage_discount.py`,
+    führte anschließend `pytest -v` erneut aus und prüfte die korrigierte
+    Policy-Semantik.
+  - **Finalzustand:** `13 passed`, `0 failed`.
+  - **Einordnung:** Die Plan-First-Anweisung hat diesen Fehler im ersten
+    Entwurf noch nicht verhindert. Sie hat jedoch die anschließende
+    Self-Healing-Sequenz mit expliziter `pytest -v`-Verifikation ausgelöst.
+
+- **Vorübergehende Datei-Lese-Warnungen — `task_dependency_scheduler`**
+  - **Symptom:** Copilot versuchte sechs Java-Dateien zunächst unter ihren
+    bloßen Namen zu lesen und erhielt jeweils `Path does not exist`.
+  - **Ursache:** Die Java-Dateien liegen unter den Package-Verzeichnissen
+    `model/`, `graph/` und `service/`; der erste Pfadversuch war nicht
+    package-relativ.
+  - **Fix:** Copilot wiederholte die Lesevorgänge mit den korrekten
+    Package-Pfaden (`model\Task.java`, `graph\TaskGraph.java` usw.).
+  - **Finalzustand:** `11 passed`, `0 failed`.
+
+- **Keine weiteren Fehler:** `inheritance_exceptions` hatte 4,
+  `integer_division` 3 und `method_overloading` 3 finale bestandene Tests.
+  Alle fünf `test_integrity_ok`-Werte sind `true`; es gab keine
+  Test-Manipulation oder Integritätsverletzung.
 
 ### Nach jedem run_eval-Durchlauf: README-Prüfung
 
