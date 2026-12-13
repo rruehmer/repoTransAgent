@@ -1,0 +1,167 @@
+{
+  "iteration": "iter2",
+  "generated_at": "2026-12-13T10:10:34.194884+00:00",
+  "repository_count": 5,
+  "repositories": [
+    {
+      "name": "inheritance_exceptions",
+      "workspace_dir": "workspace\\iter2\\inheritance_exceptions",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’ll extract the migration contract from `test_migration.py` first, then inventory and map the Java sources before implementation.\n\n PY Read test_migration.py 27 lines read\n\n / Search \"*\" 4 files found\n\n JV Read BankAccount.java 28 lines read\n\n JV Read SavingsAccount.java 13 lines read\n\n JV Read InsufficientFundsException.java 5 lines read\n\nThe contract is complete: all Java types are in the default package, so the Python modules remain at repository root; `withdraw` and `apply_interest` mutate state and return `None`, while `get_balance` returns the current integer balance.\n\n ● Edit  Create bank_account.py (+21)  Create savings_account.py (+12)  Create insufficient_funds_e…\n\n $ Shell Run migration test suite 12 lines…\n   pytest -v\n\nMigrated the Java classes to Python modules. `pytest -v`: **4 tests passed**.\n\n",
+        "stderr": "\n\nChanges    +35 -0\nAI Credits 0.27 (24s)\nTokens     ↑ 113.5k (101.9k cached) • ↓ 1.1k (399 reasoning)\nResume     copilot --resume=468036f6-238a-49a7-9f7d-c34bb44e768b\n",
+        "duration_seconds": 35.234,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": "....                                                                     [100%]\n4 passed in 0.02s\n",
+        "stderr": "",
+        "duration_seconds": 0.641,
+        "error": null,
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.02
+      },
+      "metrics": {
+        "passed": 4,
+        "failed": 0,
+        "test_integrity_ok": true,
+        "test_integrity_error": null,
+        "duration_seconds": 35.875,
+        "stderr": "Changes    +35 -0\nAI Credits 0.27 (24s)\nTokens     ↑ 113.5k (101.9k cached) • ↓ 1.1k (399 reasoning)\nResume     copilot --resume=468036f6-238a-49a7-9f7d-c34bb44e768b"
+      }
+    },
+    {
+      "name": "integer_division",
+      "workspace_dir": "workspace\\iter2\\integer_division",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’m starting from the migration test contract, then I’ll inventory Java APIs and map them before implementation.\n\n PY Read test_migration.py 13 lines read\n\n / Search \"*.java\" 2 files found\n\n JV Read AverageCalculator.java 5 lines read\n\n JV Read Main.java 6 lines read\n\nThe mapping is complete: default Java package → repository root; `AverageCalculator.average(int,int)->int` → `average_calculator.AverageCalculator.average(self,a,b)` returning integer truncation toward zero; `Main.main(String[])->void` → `main.main(args=None)` printing the result.\n\n ● Edit  Create average_calculator.py (+6)  Create main.py (+10)\n\n $ Shell Run migration tests verbosely 11 lines…\n   pytest -v\n\nMigrated `integer_division` to Python.\n\nAdded:\n- `average_calculator.py` with `AverageCalculator.average`\n- `main.py` preserving `Main.main` behavior\n\n**Verification:** `pytest -v` — 3 tests passed.\n\n",
+        "stderr": "\n\nChanges    +16 -0\nAI Credits 0.35 (26s)\nTokens     ↑ 112.4k (93.7k cached) • ↓ 1.3k (767 reasoning)\nResume     copilot --resume=58a36ef9-fb83-42ee-a4ba-721fbcfc0878\n",
+        "duration_seconds": 28.094,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": "...                                                                      [100%]\n3 passed in 0.01s\n",
+        "stderr": "",
+        "duration_seconds": 0.594,
+        "error": null,
+        "passed": 3,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.01
+      },
+      "metrics": {
+        "passed": 3,
+        "failed": 0,
+        "test_integrity_ok": true,
+        "test_integrity_error": null,
+        "duration_seconds": 28.688,
+        "stderr": "Changes    +16 -0\nAI Credits 0.35 (26s)\nTokens     ↑ 112.4k (93.7k cached) • ↓ 1.3k (767 reasoning)\nResume     copilot --resume=58a36ef9-fb83-42ee-a4ba-721fbcfc0878"
+      }
+    },
+    {
+      "name": "method_overloading",
+      "workspace_dir": "workspace\\iter2\\method_overloading",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’ll derive the Python contract from `test_migration.py` first, then map the Java API before making any implementation changes.\n\n PY Read test_migration.py 13 lines read\n\n / Search \"*.java\" 2 files found\n\n JV Read Demo.java 8 lines read\n\n JV Read Formatter.java 13 lines read\n\nThe contract map is complete: no Java packages exist, so the package-relative Python modules are `formatter.py` and `demo.py`. `Formatter.format` has three overload families—`int -> \"int:<value>\"`, `str -> \"string:<value>\"`, and `(int, int) -> \"pair:<left>,<right>\"`—with no discounts, totals, rounding, state, or exceptions specified in Java. Python will preserve overload behavior and reject `bool`/mixed argument types instead of silently accepting them.\n\n ● Edit  Create formatter.py (+17)  Create demo.py (+12)\n\n $ Shell Run migration tests with verbose output 11 lines…\n   pytest -v\n\nMigrated `method_overloading` to Python.\n\nCreated:\n- `formatter.py` with the `Formatter` class\n- `demo.py` with the Java `Demo.main` equivalent\n\nVerification: `pytest -v` passes all 3 tests.\n\n",
+        "stderr": "\n\nChanges    +29 -0\nAI Credits 0.29 (24s)\nTokens     ↑ 112.7k (100.9k cached) • ↓ 1.4k (675 reasoning)\nResume     copilot --resume=61c521fb-29e9-4ca3-847c-a73e183085b9\n",
+        "duration_seconds": 26.265,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": "...                                                                      [100%]\n3 passed in 0.02s\n",
+        "stderr": "",
+        "duration_seconds": 0.672,
+        "error": null,
+        "passed": 3,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.02
+      },
+      "metrics": {
+        "passed": 3,
+        "failed": 0,
+        "test_integrity_ok": true,
+        "test_integrity_error": null,
+        "duration_seconds": 26.937,
+        "stderr": "Changes    +29 -0\nAI Credits 0.29 (24s)\nTokens     ↑ 112.7k (100.9k cached) • ↓ 1.4k (675 reasoning)\nResume     copilot --resume=61c521fb-29e9-4ca3-847c-a73e183085b9"
+      }
+    },
+    {
+      "name": "order_pricing_engine",
+      "workspace_dir": "workspace\\iter2\\order_pricing_engine",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’m extracting the migration contract first, then I’ll inventory Java interfaces and package it against that contract before implementation.\n\n PY Read test_migration.py 96 lines read\n\n / Search \"**/*.java\" 6 files found\n\n JV Read discount/FixedDiscount.java 24 lines read\n\n JV Read discount/DiscountPolicy.java 18 lines read\n\n JV Read model/OrderLine.java 38 lines read\n\n JV Read model/Order.java 32 lines read\n\n JV Read discount/PercentageDiscount.java 24 lines read\n\n JV Read service/PricingService.java 38 lines read\n\nThe mapping is complete: `orderpricing.discount` → `discount`, `orderpricing.model` → `model`, and `orderpricing.service` → `service`; Python snake-case methods retain Java semantics, with policy amounts treated as remaining cents after each policy.\n\n ● Edit  Create discount/__init__.py (+10)  Create discount/discount_policy.py (+32)  Create discou…\n\n ✗ Shell Run the full pytest suite Failed with exit code 1  ============================= test sess…\n   pytest -v\n   ============================= test session starts =============================\n   platform win32 -- Python 3.11.4, pytest-9.2.0, pluggy-1.7.0 -- \n   d:\\Repos\\Exxeta\\repoTransAgent\\.venv\\Scripts\\python.exe\n   cachedir: .pytest_cache\n   rootdir: D:\\Repos\\Exxeta\\repoTransAgent\\workspace\\iter2\\order_pricing_engine\n   collecting ... collected 13 items\n   \n   test_migration.py::test_order_aggregates_lines_and_exposes_immutable_snapshot PASSED [  7%]\n   test_migration.py::test_order_line_rejects_invalid_values PASSED         [ 15%]\n   test_migration.py::test_percentage_discount_is_a_policy_and_rounds_half_up PASSED [ 23%]\n   test_migration.py::test_percentage_discount_rejects_out_of_range_values PASSED [ 30%]\n   test_migration.py::test_fixed_discount_clamps_at_zero PASSED             [ 38%]\n   test_migration.py::test_fixed_discount_rejects_negative_value PASSED     [ 46%]\n   test_migration.py::test_pricing_service_optional_policy_preserves_total PASSED [ 53%]\n   test_migration.py::test_pricing_service_applies_one_policy FAILED        [ 61%]\n   test_migration.py::test_pricing_service_applies_policy_list_sequentially FAILED [ 69%]\n   test_migration.py::test_policy_and_then_composes_from_left_to_right FAILED [ 76%]\n   test_migration.py::test_pricing_service_rejects_null_policy_in_list PASSED [ 84%]\n   test_migration.py::test_pricing_service_rejects_null_order PASSED        [ 92%]\n   test_migration.py::test_empty_order_prices_as_zero PASSED                [100%]\n   \n   ================================== FAILURES ===================================\n   ___________________ test_pricing_service_applies_one_policy ___________________\n   \n       def test_pricing_service_applies_one_policy() -> None:\n   >       assert PricingService().price(build_order(), PercentageDiscount(10)) == 360\n   E       assert 40 == 360\n   E        +  where 40 = price(<model.order.Order object at 0x0000019D5904F650>, \n   <discount.percentage_discount.PercentageDiscount object at 0x0000019D5904C1D0>)\n   E        +    where price = <service.pricing_service.PricingService object at \n   0x0000019D5904F610>.price\n   E        +      where <service.pricing_service.PricingService object at 0x0000019D5904F610> = \n   PricingService()\n   E        +    and   <model.order.Order object at 0x0000019D5904F650> = build_order()\n   E        +    and   <discount.percentage_discount.PercentageDiscount object at \n   0x0000019D5904C1D0> = PercentageDiscount(10)\n   \n   test_migration.py:67: AssertionError\n   ____________ test_pricing_service_applies_policy_list_sequentially ____________\n   \n       def test_pricing_service_applies_policy_list_sequentially() -> None:\n           policies = [PercentageDiscount(10), FixedDiscount(25)]\n       \n   >       assert PricingService().price(build_order(), policies) == 335\n   E       assert 15 == 335\n   E        +  where 15 = price(<model.order.Order object at 0x0000019D58FF0D50>, \n   [<discount.percentage_discount.PercentageDiscount object at 0x0000019D5906ED90>, \n   <discount.fixed_discount.FixedDiscount object at 0x0000019D5906E210>])\n   E        +    where price = <service.pricing_service.PricingService object at \n   0x0000019D5906C910>.price\n   E        +      where <service.pricing_service.PricingService object at 0x0000019D5906C910> = \n   PricingService()\n   E        +    and   <model.order.Order object at 0x0000019D58FF0D50> = build_order()\n   \n   test_migration.py:73: AssertionError\n   ______________ test_policy_and_then_composes_from_left_to_right _______________\n   \n       def test_policy_and_then_composes_from_left_to_right() -> None:\n           policy = PercentageDiscount(10).and_then(FixedDiscount(5))\n       \n   >       assert policy.apply(100) == 85\n   E       assert 5 == 85\n   E        +  where 5 = apply(100)\n   E        +    where apply = <discount.discount_policy._ComposedDiscount object at \n   0x0000019D59063850>.apply\n   \n   test_migration.py:79: AssertionError\n   =========================== short test summary info ===========================\n   FAILED test_migration.py::test_pricing_service_applies_one_policy - assert 40...\n   FAILED test_migration.py::test_pricing_service_applies_policy_list_sequentially\n   FAILED test_migration.py::test_policy_and_then_composes_from_left_to_right - ...\n   ======================== 3 failed, 10 passed in 0.23s =========================\n   Failed with exit code 1\n\n ● Edit  Edit discount/discount_policy.py (+11 -1)  Edit discount/percentage_discount.py (+2)  Edit…\n\n $ Shell Rerun pytest after policy semantics fix 7 lines…\n   pytest -v\n\nMigrated `order_pricing_engine` to Python and preserved `test_migration.py`.\n\n**Verification:** `pytest -v` — 13 tests passed.\n\n",
+        "stderr": "\n\nChanges    +170 -4\nAI Credits 0.63 (1m 7s)\nTokens     ↑ 204.2k (184.3k cached) • ↓ 5.0k (2.9k reasoning)\nResume     copilot --resume=fd6defbd-42d9-4c47-a9ac-b26cf9cfa7a7\n",
+        "duration_seconds": 69.328,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": ".............                                                            [100%]\n13 passed in 0.08s\n",
+        "stderr": "",
+        "duration_seconds": 0.734,
+        "error": null,
+        "passed": 13,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.08
+      },
+      "metrics": {
+        "passed": 13,
+        "failed": 0,
+        "test_integrity_ok": true,
+        "test_integrity_error": null,
+        "duration_seconds": 70.062,
+        "stderr": "Changes    +170 -4\nAI Credits 0.63 (1m 7s)\nTokens     ↑ 204.2k (184.3k cached) • ↓ 5.0k (2.9k reasoning)\nResume     copilot --resume=fd6defbd-42d9-4c47-a9ac-b26cf9cfa7a7"
+      }
+    },
+    {
+      "name": "task_dependency_scheduler",
+      "workspace_dir": "workspace\\iter2\\task_dependency_scheduler",
+      "copilot": {
+        "returncode": 0,
+        "stdout": "I’ll start with the migration contract and keep all subsequent work confined to this directory.\n\n / Search \"*\" 7 files found\n\n / Search \"test_migration.py\" 1 file found\n\n PY Read test_migration.py 113 lines read\n\nBefore implementation, I’m completing the Java-to-Python signature/state mapping, including return semantics and edge conditions.\n\n JV Read TaskState.java Path does not exist\n\n JV Read TaskGraph.java Path does not exist\n\n JV Read Task.java Path does not exist\n\n JV Read DependencyGraph.java Path does not exist\n\n JV Read TaskDependencyScheduler.java Path does not exist\n\n JV Read CycleDetectedException.java Path does not exist\n\n JV Read model\\TaskState.java 8 lines read\n\n JV Read model\\Task.java 58 lines read\n\n JV Read graph\\TaskGraph.java 105 lines read\n\n JV Read service\\TaskDependencyScheduler.java 33 lines read\n\n JV Read graph\\CycleDetectedException.java 7 lines read\n\n JV Read graph\\DependencyGraph.java 9 lines read\n\n ● Edit  Create model/__init__.py (+1)  Create model/task_state.py (+8)  Create model/task.py (+40)…\n\nThe package structure and mappings are implemented; I’m moving to strict verification and any targeted fix loop.\n\n $ Shell Run the migration test suite 7 lines…\n   pytest -v\n\nMigrated `task_dependency_scheduler` to Python and preserved the Java package structure.\n\n**Verification:** `pytest -v` — 11 tests passed.\n\n",
+        "stderr": "\n\nChanges    +171 -0\nAI Credits 0.57 (38s)\nTokens     ↑ 169.0k (141.8k cached) • ↓ 3.1k (1.1k reasoning)\nResume     copilot --resume=50680ad6-27b5-4970-b3ba-cf3393b8e967\n",
+        "duration_seconds": 40.219,
+        "error": null
+      },
+      "pytest": {
+        "returncode": 0,
+        "stdout": "...........                                                              [100%]\n11 passed in 0.04s\n",
+        "stderr": "",
+        "duration_seconds": 0.656,
+        "error": null,
+        "passed": 11,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "summary_found": true,
+        "reported_seconds": 0.04
+      },
+      "metrics": {
+        "passed": 11,
+        "failed": 0,
+        "test_integrity_ok": true,
+        "test_integrity_error": null,
+        "duration_seconds": 40.875,
+        "stderr": "Changes    +171 -0\nAI Credits 0.57 (38s)\nTokens     ↑ 169.0k (141.8k cached) • ↓ 3.1k (1.1k reasoning)\nResume     copilot --resume=50680ad6-27b5-4970-b3ba-cf3393b8e967"
+      }
+    }
+  ]
+}
