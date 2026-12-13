@@ -125,10 +125,13 @@ Der `iter1`-Prompt verlangt ausdrücklich:
 - eine Eins-zu-eins-Abbildung von Java-Packages auf Python-Package-Verzeichnisse.
 
 Der `iter2`-Prompt übernimmt diese Regeln und erzwingt zusätzlich einen
-strikten Verify/Self-Healing-Loop: Nach der Implementierung wird `pytest -v`
-im aktuellen Verzeichnis ausgeführt; bei Fehlern werden Traceback und
-Implementierung analysiert, danach wird bis zu dreimal korrigiert und erneut
-verifiziert. `test_migration.py` darf niemals verändert werden.
+strikten Plan-First-Abgleich: Vor dem Schreiben von Python-Code werden alle
+Java-Methoden gegen `test_migration.py` auf genaue Parameter-, Rückgabewert-,
+Rundungs-, Ausnahme-, Zustands- und Edge-Case-Semantik geprüft. Erst danach
+folgt die Implementierung. Anschließend wird `pytest -v` im aktuellen
+Verzeichnis ausgeführt; bei Fehlern werden Traceback und Implementierung
+analysiert, danach wird bis zu dreimal korrigiert und erneut verifiziert.
+`test_migration.py` darf niemals verändert werden.
 
 Wichtig: Die Namen sind exakt `baseline`, `iter1` und `iter2`. `--iteration 1`
 ist **nicht** ein Alias für `iter1`. Das Skript verwendet für einen nicht
@@ -158,8 +161,11 @@ Für jede Repository-Kopie unter `dataset/` wird:
 2. Das Dataset-Repository inklusive `test_migration.py` dorthin kopiert.
 3. `copilot` in diesem Ordner mit dem zur Iteration passenden
    Migration-Prompt ausgeführt.
-4. `python -m pytest -q --disable-warnings` in diesem Ordner ausgeführt.
-5. Die Tests sowie Copilot-/pytest-Stderr und Laufzeiten in
+4. Vor dem Copilot-Aufruf wird der SHA-256-Hash von `test_migration.py`
+   berechnet; nach dem Copilot-Aufruf wird der Hash erneut geprüft.
+5. `python -m pytest -q --disable-warnings` in diesem Ordner ausgeführt.
+6. Die Tests sowie Copilot-/pytest-Stderr, Laufzeiten und das
+   Integritäts-Ergebnis in
    `results/<iteration>.json` gespeichert.
 
 Optionale Timeout-Grenzen:
@@ -194,7 +200,15 @@ Für jedes Repository werden gespeichert:
   Errors
 - `duration_seconds`: Summe aus Copilot- und pytest-Wandzeit
 - `stderr`: kombinierter Stderr-Text von Copilot und pytest
+- `test_integrity_ok`: `true`, wenn der SHA-256-Hash von `test_migration.py`
+  unverändert blieb; andernfalls `false`
+- `test_integrity_error`: `null` bei unverändertem Test oder eine konkrete
+  Diagnose bei Manipulation beziehungsweise fehlender Datei
 - `returncode`, `error`, `summary_found` und `reported_seconds`
+
+Eine manipulierte `test_migration.py` wird als Harness-Fehler gewertet. Das
+JSON wird trotzdem vollständig geschrieben, der Prozess beendet sich jedoch
+mit einem Fehlerstatus.
 
 Die zentrale Erfolgsmetrik ist die Quote bestandener Tests:
 
@@ -311,6 +325,8 @@ dieser Ablauf ausgeführt werden:
    aktualisieren. Bei einem Lauf ohne Ergebnis die Iteration als
    „Noch kein Lauf“ kennzeichnen.
 7. Prüfen, dass `test_migration.py` im Workspace nicht verändert wurde.
+   Der deterministische SHA-256-Check in `run_eval.py` liefert dafür
+   `test_integrity_ok` und `test_integrity_error`.
 
 Diese Prüfung ist pro Iteration erforderlich, auch wenn die finale
 `pytest`-Ausgabe `0 failed` zeigt. Ein final erfolgreicher Lauf kann trotzdem

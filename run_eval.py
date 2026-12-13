@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -48,11 +49,17 @@ PROMPTS: Dict[str, str] = {
         "commands and never read, write, search, or access any path outside '.'.\n"
         "3. Package mapping: Map every Java package to a corresponding Python package "
         "directory and preserve the package-relative module structure.\n"
-        "4. Plan and implement: Inspect all '.java' files, map Java-specific semantics "
-        "(e.g., integer division '//', types, exceptions, and state transitions), and "
-        "write clean, idiomatic Python modules without external dependencies. Keep "
-        "'test_migration.py' completely unchanged.\n"
-        "5. Strict verification and self-healing: Run 'pytest -v' in the current "
+        "4. Plan-first interface mapping: Before writing any Python code, inspect all "
+        "'.java' files and create an exact method-by-method mapping against "
+        "'test_migration.py'. For every Java method, compare the expected Python "
+        "module/class/method, parameter types, exact return-value meaning, rounding "
+        "rules, exceptions, state transitions, and edge cases. Explicitly determine "
+        "whether a method returns a discount amount, a remaining amount, a state, or "
+        "another value. Do not write Python code until this mapping is complete.\n"
+        "5. Implement: Write clean, idiomatic Python modules without external "
+        "dependencies, following the completed mapping. Keep 'test_migration.py' "
+        "completely unchanged.\n"
+        "6. Strict verification and self-healing: Run 'pytest -v' in the current "
         "directory. If any test fails, inspect the full traceback, fix the Python "
         "implementation, and rerun 'pytest -v'. Repeat this verify/fix loop until all "
         "tests pass or exactly 3 fix attempts have been made. Never modify "
@@ -102,6 +109,15 @@ def decode_process_output(value: Any) -> str:
     if isinstance(value, bytes):
         return value.decode("utf-8", errors="replace")
     return str(value)
+
+
+def sha256_file(path: Path) -> str:
+    """Calculate the SHA-256 digest of a file."""
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def run_command(
@@ -219,6 +235,8 @@ def evaluate_repository(
 ) -> Dict[str, Any]:
     target = WORKSPACE_DIR / iteration / source.name
     prepare_workspace(source, target)
+    test_file = target / "test_migration.py"
+    test_hash_before = sha256_file(test_file)
 
     copilot_command = [
         "copilot",
@@ -228,6 +246,20 @@ def evaluate_repository(
         "--allow-all-tools",
     ]
     copilot = run_command(copilot_command, target, copilot_timeout)
+
+    test_integrity_error: Optional[str] = None
+    try:
+        test_hash_after = sha256_file(test_file)
+    except OSError as exc:
+        test_integrity_ok = False
+        test_integrity_error = f"test_migration.py could not be hashed: {exc}"
+    else:
+        test_integrity_ok = test_hash_before == test_hash_after
+        if not test_integrity_ok:
+            test_integrity_error = (
+                "test_migration.py was modified during the Copilot run "
+                f"(before={test_hash_before}, after={test_hash_after})"
+            )
 
     pytest_command = [
         sys.executable,
@@ -253,6 +285,8 @@ def evaluate_repository(
         "metrics": {
             "passed": summary["passed"],
             "failed": summary["failed"],
+            "test_integrity_ok": test_integrity_ok,
+            "test_integrity_error": test_integrity_error,
             "duration_seconds": round(
                 copilot["duration_seconds"] + pytest["duration_seconds"], 3
             ),
@@ -321,6 +355,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 1
 
     print(f"Ergebnisse gespeichert: {result_path}")
+    integrity_errors = [
+        repository["name"]
+        for repository in results
+        if not repository["metrics"]["test_integrity_ok"]
+    ]
+    if integrity_errors:
+        print(
+            "Test-Integritätsfehler: "
+            + ", ".join(integrity_errors),
+            file=sys.stderr,
+        )
+        return 1
+
     for repository in results:
         metrics = repository["metrics"]
         print(
